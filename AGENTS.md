@@ -13,7 +13,9 @@
 - **Must** never run tests/typecheck/lint unless instructed. Let CI handle it.
 - **Prefer** using `firecrawl` mcp to scrape or interact with the web. Use cURL if not available.
 
-### General coding
+### Coding Principles
+- Changes should be focused on smallest blast radius possible. Our aim should be maximum value for minimum net code change.
+- No side-quests. Focus on the task at hand. Leave `/** TODO: **/` instead.
 - Modules should be deep (small interface + lots of implementation) rather than shallow (large interface + little implementation)
 - A Module can have internal seams (private to its implementation, used by its own tests).
 - The interface is the test surface. Consumers and tests use the same interface. If you want to test past the interface, the Module probably has the wrong interface.
@@ -36,3 +38,4 @@
 - Do not end the subject line with a period
 - Use the imperative mood in the subject line
 - Use the message to explain what and why vs. how
+- Dont prefix message with scope or type. Just say what changed.

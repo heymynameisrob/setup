@@ -7,24 +7,24 @@ Personal macOS and Pi machine starter. Use this repository to install packages a
 ```text
 .
 ├── setup                       Setup and copy command
-├── setup.sh                  Compatibility wrapper for setup init
+├── setup.sh                  New machine: Xcode tools, Homebrew, nvm, Brewfile, dev-setup
+├── .config/                  Application configuration, copied to ~/.config by dev-setup.mjs
 ├── home/                     Mirrors the home directory
-│   ├── .config/              Application configuration
 │   ├── AGENTS.md             Shared agent instructions (Pi and OpenCode)
-│   ├── mcp.json              Shared MCP servers (Pi and OpenCode)
 │   ├── skills/               Shared skills
 │   ├── themes/{pi,opencode}/ Agent themes
-│   ├── .pi/agent/            Pi package.json and lockfile
-│   ├── plugins/pi/           Pi extensions and prompts
+│   ├── .pi/agent/            Pi package.json, lockfile and mcp.json
+│   ├── commands/             Shared prompts for Pi and OpenCode
+│   ├── plugins/pi/           Pi extensions
 │   ├── plugins/opencode/     OpenCode plugins
 │   └── .gitconfig
-├── agent-setup.mjs           Installs agent configuration
+├── dev-setup.mjs           Installs agent configuration
 └── packages/Brewfile         Homebrew packages and applications
 ```
 
-`node agent-setup.mjs` (or `setup agents`) installs the agent configuration. Skills and `AGENTS.md` are copied to `~/.agents/` and symlinked into `~/.pi/agent/` and `~/.config/opencode/`. Plugins and themes are copied to each tool, replacing same-named entries. Servers in `home/mcp.json` are added to `~/.pi/agent/mcp.json` and `opencode.json`; existing entries are left alone. A server can set `pi` or `opencode` keys to override its fields for that tool.
+`node dev-setup.mjs` (or `setup agents`) installs the agent configuration. Skills and `AGENTS.md` are copied to `~/.agents/` and symlinked into `~/.pi/agent/` and `~/.config/opencode/`. Plugins and themes are copied to each tool, replacing same-named entries. Pi MCP servers live in `.pi/agent/mcp.json` and are copied to `~/.pi/agent/mcp.json`. OpenCode MCP servers live only in `.config/opencode/opencode.json`.
 
-The Pi package manifest stays at `home/.pi/agent/package.json` and is copied by `setup copy`; its extensions and prompts live in `home/plugins/pi/`. Pi dependencies and installed resources belong in the local `~/.pi/agent`, not in this repository. Authentication, sessions, logs, caches, and other generated Pi state must not be committed.
+The Pi package manifest stays at `.pi/agent/package.json` and is copied by `setup copy`; its extensions live in `plugins/pi/` and shared prompts live in `commands/`. Pi dependencies and installed resources belong in the local `~/.pi/agent`, not in this repository. Authentication, sessions, logs, caches, and other generated Pi state must not be committed.
 
 The active OpenCode configuration file remains excluded because it contains a local credential. `examples/opencode.json` is a sanitized reference that reads `CONTEXT7_API_KEY` from the environment. The rest of `~/.config/opencode/` stays excluded.
 
@@ -38,7 +38,7 @@ cd ~/code/heymynameisrob
 ./setup init
 ```
 
-`init` installs Homebrew packages, copies configuration, runs `npm ci` in the local `~/.pi/agent`, registers that local Pi package, and runs `doctor`. `setup.sh` remains a wrapper for `setup init`. No installation or copy command pulls repository changes or creates repository links.
+`init` installs Homebrew packages, copies configuration, runs `npm ci` in the local `~/.pi/agent`, registers that local Pi package, and runs `doctor`. `setup.sh` sets up a new machine: it installs the Xcode Command Line Tools, Homebrew, nvm with the newest Node, and the Brewfile packages, copies `.gitconfig` to `~/.gitconfig` and `zshrc` to `~/.zshrc`, then runs `dev-setup.mjs`. No installation or copy command pulls repository changes or creates repository links.
 
 You can run each step separately. Copying is optional if you only want packages:
 
@@ -58,7 +58,7 @@ Remove any old `PI_CODING_AGENT_DIR` entry that points to `~/code/pi-config/.pi`
 
 ```text
 setup init             Install Brew packages, copy configuration, and configure local Pi
-setup copy [--dry-run] Copy home/ files to matching paths in $HOME
+setup copy [--dry-run] Copy .gitconfig and .pi/ to matching paths in $HOME
 setup packages         Install packages from packages/Brewfile
 setup pi               Run npm ci and register the local ~/.pi/agent package
 setup doctor           Check tools, old Pi paths, and local Pi files
@@ -79,17 +79,17 @@ Source links are skipped. Dependencies, known secret files, and generated state 
 
 ## Adding configuration
 
-Place a regular file under `home/` at the same relative path that it uses under `$HOME`.
+Place a regular file under `` at the same relative path that it uses under `$HOME`.
 
 ```text
-home/.config/hunk/config.toml -> ~/.config/hunk/config.toml
-home/.config/ghostty/config  -> ~/.config/ghostty/config
-home/.config/zed/keymap.json -> ~/.config/zed/keymap.json
+.config/hunk/config.toml -> ~/.config/hunk/config.toml
+.config/ghostty/config  -> ~/.config/ghostty/config
+.config/zed/keymap.json -> ~/.config/zed/keymap.json
 ```
 
-Hunk uses the `milos-dark` theme in `home/.config/hunk/config.toml`. Its interface and syntax colors come from `home/.config/zed/themes/milos-dark.json`. Diff backgrounds blend the added and deleted colors with the editor background because Hunk requires six-digit hex colors. The theme inherits unspecified syntax scopes from `github-dark-default`. See the [Hunk theme documentation](https://www.hunk.dev/docs/configure/themes/).
+Hunk uses the `milos-dark` theme in `.config/hunk/config.toml`. Its interface and syntax colors come from `.config/zed/themes/milos-dark.json`. Diff backgrounds blend the added and deleted colors with the editor background because Hunk requires six-digit hex colors. The theme inherits unspecified syntax scopes from `github-dark-default`. See the [Hunk theme documentation](https://www.hunk.dev/docs/configure/themes/).
 
-OpenCode uses the same palette. `home/themes/opencode/milos.json` is the terminal theme, selected with `/themes` or `theme.name` in `cli.json`. `home/plugins/opencode/milos-theme/` is a GUI plugin that registers the desktop theme under **Settings → Appearance → Theme**; rebuild its `dist/gui-experimental.cjs` with `bun install && bun run build` after editing `src/milos.json`.
+OpenCode uses the same palette. `themes/opencode/milos.json` is the terminal theme, selected with `/themes` or `theme.name` in `cli.json`. `plugins/opencode/milos-theme/` is a GUI plugin that registers the desktop theme under **Settings → Appearance → Theme**; rebuild its `dist/gui-experimental.cjs` with `bun install && bun run build` after editing `src/milos.json`.
 
 Run `./setup copy --dry-run`, then `./setup copy` when you want to apply these files. Local changes are not copied back. If a local edit should become part of the starter, copy it into the repository yourself and review the diff.
 

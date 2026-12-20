@@ -1,3 +1,9 @@
+---
+name: explain-change
+description: Create a structured guide to the code changes
+disable-model-invocation: true
+---
+
 # Change Guide
 
 Create a structured guide to the code changes relevant to the conversation.
